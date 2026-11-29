@@ -3,13 +3,16 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useCustomer } from '../context/CustomerContext';
 import { formatDateKeyFriendly } from '../../../shared/lib/time';
 import confetti from 'canvas-confetti';
-import { Calendar, Clock, MapPin, Check, ArrowRight, Home, Sparkles, Loader2 } from 'lucide-react';
+import { Calendar, Clock, MapPin, Check, ArrowRight, Home, Sparkles, Loader2, Navigation, Phone } from 'lucide-react';
+import { useAppData } from '../../../shared/store/AppDataProvider';
+import { salonPhone, salonDirectionsUrl } from '../../../shared/store/selectors';
 import { motion } from 'framer-motion';
 
 export const BookingConfirmationPage = () => {
   const { bookingId } = useParams();
   const navigate = useNavigate();
   const { bookings = [], showToast } = useCustomer();
+  const { state } = useAppData();
 
   const stateBooking = bookings.find((b) => b.id === bookingId || b._id === bookingId);
   const [fetchedBooking, setFetchedBooking] = useState(null);
@@ -61,6 +64,10 @@ export const BookingConfirmationPage = () => {
   const idDisplay = booking?.id || booking?._id || bookingId;
   // Scheduled booking waiting for the salon to confirm the time
   const isPending = booking?.status === 'Pending';
+  // Salon's own address / directions / phone (from DB)
+  const salon = booking ? (state.salons || []).find((s) => String(s.id || s._id) === String(booking.salonId)) || null : null;
+  const salonTel = salonPhone(salon);
+  const salonMaps = salonDirectionsUrl(salon);
 
   return (
     <motion.div
@@ -117,15 +124,33 @@ export const BookingConfirmationPage = () => {
           <div className="flex justify-between items-start pb-2 border-b border-stone-100">
             <div>
               <h2 className="font-bold text-stone-900 text-sm">{booking?.salonName || 'Partner Salon'}</h2>
-              <p className="text-[10.5px] text-stone-500 flex items-center gap-1 mt-0.5">
-                <MapPin className="w-3 h-3 text-brand-maroon" />
-                {booking?.address || 'Address not available'}
+              <p className="text-[10.5px] text-stone-500 flex items-start gap-1 mt-0.5">
+                <MapPin className="w-3 h-3 text-brand-maroon shrink-0 mt-px" />
+                <span>{salon?.address || booking?.address || 'Address not available'}</span>
               </p>
             </div>
-            <span className={`text-[10px] ${isPending ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'} font-bold px-2 py-0.5 rounded-full`}>
+            <span className={`text-[10px] ${isPending ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'} font-bold px-2 py-0.5 rounded-full shrink-0`}>
               {isPending ? 'Awaiting Confirmation' : booking?.status || 'Confirmed'}
             </span>
           </div>
+
+          {/* Salon directions & contact (from DB) */}
+          {(salonMaps || salonTel) && (
+            <div className="flex gap-2 -mt-1">
+              {salonMaps && (
+                <a href={salonMaps} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-0 py-1.5 rounded-lg border border-stone-300 text-stone-800 text-[11px] font-bold flex items-center justify-center gap-1 hover:bg-stone-50 active:scale-95 transition-all">
+                  <Navigation className="w-3.5 h-3.5 text-brand-maroon shrink-0" />
+                  <span>Directions</span>
+                </a>
+              )}
+              {salonTel && (
+                <a href={`tel:${salonTel.replace(/\s/g, '')}`} className="flex-1 min-w-0 py-1.5 rounded-lg border border-stone-300 text-stone-800 text-[11px] font-bold flex items-center justify-center gap-1 hover:bg-stone-50 active:scale-95 transition-all">
+                  <Phone className="w-3.5 h-3.5 text-brand-maroon shrink-0" />
+                  <span className="truncate">Call {salonTel}</span>
+                </a>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-2 bg-stone-50 p-2.5 rounded-xl border border-stone-100">
             <div className="flex items-center gap-2">

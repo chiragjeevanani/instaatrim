@@ -658,20 +658,75 @@ exports.rescheduleBooking = async (req, res) => {
         const { id } = req.params;
         const { dateKey, time } = req.body;
 
-        const current = await Booking.findById(id).select('status salonId customerId').lean();
-        if (!current || !bookingAccess(req, current)) {
+        const current = await Booking.findById(id).select('status salonId customerId staffId staffName services.duration services.quantity').lean();
+        const role = current ? bookingAccess(req, current) : null;
+        if (!current || !role) {
             return res.status(404).json({ success: false, message: 'Booking not found' });
         }
         if (FINAL_STATUSES.includes(current.status)) {
             return res.status(409).json({ success: false, code: 'ILLEGAL_TRANSITION', message: `This booking is already ${current.status}.` });
         }
 
-        // A booking still waiting for the salon stays waiting (new time → salon confirms it again)
-        const changes = current.status === 'Pending' ? { dateKey, time, status: 'Pending', altTimes: [] } : { dateKey, time, status: 'Confirmed' };
+        const byCustomer = role === 'customer';
+        if (byCustomer) {
+            // New time must be real and not already passed
+            if (clockToMinutes(time) === null || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) {
+                return res.status(400).json({ success: false, code: 'INVALID_TIME', message: 'Please pick a valid new time.' });
+            }
+            if (isPastIndiaSlot(dateKey, time)) {
+                return res.status(409).json({ success: false, code: 'SLOT_PASSED', message: 'This time has already passed. Please pick a new slot.' });
+            }
+            // Picked stylist already booked at the new time → don't double-book them
+            if (current.staffId) {
+                const newStart = clockToMinutes(time);
+                const newEnd = newStart + bookingDurationMinutes(current);
+                const sameDay = await Booking.find({
+                    _id: { $ne: id },
+                    salonId: String(current.salonId),
+                    staffId: current.staffId,
+                    dateKey,
+                    status: { $nin: NON_BLOCKING_STATUSES }
+                }).select('time services.duration services.quantity').lean();
+                const clash = sameDay.some((b) => {
+                    const s = clockToMinutes(b.time);
+                    return s !== null && newStart < s + bookingDurationMinutes(b) && s < newEnd;
+                });
+                if (clash) {
+                    return res.status(409).json({ success: false, code: 'STYLIST_BUSY', message: `${current.staffName || 'Your stylist'} is already booked at ${time}. Please pick another time.` });
+                }
+            }
+        }
+
+        // Customer changed the time → the salon must confirm the new time again (Pending, up to 3 times like a new booking)
+        const altTimes = [...new Set((Array.isArray(req.body.altTimes) ? req.body.altTimes : [])
+            .map((t) => String(t || '').trim())
+            .filter((t) => clockToMinutes(t) !== null && t !== time && !isPastIndiaSlot(dateKey, t)))].slice(0, 2);
+        const changes = byCustomer || current.status === 'Pending'
+            ? { dateKey, time, status: 'Pending', altTimes: byCustomer ? altTimes : [] }
+            : { dateKey, time, status: 'Confirmed' };
         const booking = await Booking.findByIdAndUpdate(id, changes, { new: true });
 
         if (!booking) {
             return res.status(404).json({ success: false, message: 'Booking not found' });
+        }
+
+        // Salon: live update + ring / notification to confirm the new time
+        if (byCustomer) {
+            const io = getSocketIO();
+            if (io) io.emit('booking_updated', booking);
+            notifyBookingFCM({
+                salonId: booking.salonId,
+                title: 'Booking Rescheduled 🔁',
+                body: `${booking.customerName || 'Customer'} moved #${booking._id} to ${booking.time} on ${booking.dateKey}. Please confirm the new time.`,
+                data: {
+                    type: 'BOOKING_RESCHEDULED',
+                    bookingId: String(booking._id),
+                    salonId: String(booking.salonId || ''),
+                    sound: 'ringtone',
+                    tag: `reschedule-${booking._id}`,
+                    link: '/salon/bookings'
+                }
+            });
         }
 
         res.status(200).json({ success: true, data: booking });

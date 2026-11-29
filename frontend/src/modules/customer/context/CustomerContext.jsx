@@ -738,10 +738,12 @@ export const CustomerProvider = ({ children }) => {
   );
 
   const rescheduleBooking = useCallback(
-    async (bookingId, dateKey, newTime, newDateLabel) => {
+    async (bookingId, dateKey, newTime, newDateLabel, altTimes = []) => {
       try {
-        const updated = await api.bookings.reschedule(bookingId, { dateKey, time: newTime });
-        showToast(`Booking ${bookingId} rescheduled to ${newDateLabel || dateKey}, ${newTime}`);
+        const updated = await api.bookings.reschedule(bookingId, { dateKey, time: newTime, altTimes });
+        showToast(updated?.status === 'Pending'
+          ? `New time sent to the salon (${newDateLabel || dateKey}, ${newTime}). The salon will confirm it within 15 mins.`
+          : `Booking ${bookingId} rescheduled to ${newDateLabel || dateKey}, ${newTime}`);
         return updated;
       } catch (e) {
         showToast(e.message || 'Could not reschedule booking');

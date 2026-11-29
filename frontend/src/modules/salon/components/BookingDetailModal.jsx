@@ -249,7 +249,7 @@ export const BookingDetailModal = ({ booking, isOpen, onClose }) => {
                 <div className="bg-amber-50 rounded-xl p-3 border border-amber-200 space-y-2">
                   <p className="text-[11px] font-bold text-amber-900">
                     Customer is waiting — please confirm a time within 15 mins
-                    {booking.createdAt ? ` (requested ${Math.max(0, Math.round((Date.now() - new Date(booking.createdAt).getTime()) / 60000))} min ago)` : ''}
+                    {booking.updatedAt || booking.createdAt ? ` (requested ${Math.max(0, Math.round((Date.now() - new Date(booking.updatedAt || booking.createdAt).getTime()) / 60000))} min ago)` : ''}
                   </p>
                   <div className="grid grid-cols-3 gap-1.5">
                     {[booking.time, ...(booking.altTimes || [])].filter(Boolean).map((t, i) => {

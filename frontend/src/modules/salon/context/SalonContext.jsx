@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useAppData } from '../../../shared/store/AppDataProvider';
 import { api } from '../../../shared/services/api';
 import { BOOKING_STATUS, isPaidOnline, isTerminal } from '../../../shared/lib/bookingStatus';
@@ -28,6 +28,9 @@ const SalonContext = createContext();
 
 export const SalonProvider = ({ children }) => {
   const { state, dispatch } = useAppData();
+  // Latest bookings for the live socket listener (to spot a customer reschedule)
+  const bookingsRef = useRef(state.bookings);
+  useEffect(() => { bookingsRef.current = state.bookings; }, [state.bookings]);
 
   const isAuthenticated = Boolean(state.partnerSession);
   const salonId = state.partnerSession?.salonId || 'sal-1';
@@ -191,6 +194,14 @@ export const SalonProvider = ({ children }) => {
     socket.on('booking_updated', (booking) => {
       if (String(booking.salonId) === String(salonId)) {
         const mapped = { ...booking, id: booking._id || booking.id };
+        const before = (bookingsRef.current || []).find((b) => b.id === mapped.id);
+        // Customer moved the booking to a new time → back to Pending: update it + ring so the salon confirms again
+        if (before && mapped.status === 'Pending' && (before.time !== mapped.time || before.dateKey !== mapped.dateKey || before.status !== 'Pending')) {
+          dispatch({ type: 'PATCH_BOOKING', payload: { bookingId: mapped.id, patch: mapped } });
+          handleRealtimeBookingAlert({ type: 'BOOKING_RESCHEDULED', booking: mapped, role: 'salon' });
+          showToast(`🔁 ${mapped.customerName || 'Customer'} rescheduled #${mapped.id} to ${mapped.time} — please confirm`, 'success');
+          return;
+        }
         // extra → also brings the confirmed time to this salon's other open devices
         dispatch({ type: 'UPDATE_BOOKING_STATUS', payload: { bookingId: mapped.id, status: mapped.status, patch: mapped, extra: { time: mapped.time } } });
       }

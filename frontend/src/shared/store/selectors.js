@@ -91,6 +91,16 @@ export const salonHoursLabel = (salon) =>
 
 export const salonPhone = (salon) => salon?.phone || salon?.mobile || '';
 
+// Google Maps directions to the salon (address from DB first; GPS point if no address)
+export const salonDirectionsUrl = (salon) => {
+  if (!salon) return '';
+  const address = salon.address || [salon.area, salon.city].filter(Boolean).join(', ');
+  const lat = salon.lat ?? salon.location?.coordinates?.[1];
+  const lng = salon.lng ?? salon.location?.coordinates?.[0];
+  const destination = address ? `${salon.name ? `${salon.name}, ` : ''}${address}` : lat != null && lng != null ? `${lat},${lng}` : '';
+  return destination ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}` : '';
+};
+
 export const salonStartingPrice = (state, salon) => {
   if (salon?.startingPrice) return salon.startingPrice;
   const prices = (state.services || [])

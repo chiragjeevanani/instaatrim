@@ -90,7 +90,8 @@ export const handleRealtimeBookingAlert = ({ type, booking, role = 'salon' }) =>
 
   const isCreated = type === 'BOOKING_CREATED';
   const isConfirmed = type === 'BOOKING_CONFIRMED'; // customer: salon confirmed my booking
-  const soundType = isCreated || isConfirmed ? 'ringtone' : 'alert';
+  const isRescheduled = type === 'BOOKING_RESCHEDULED'; // salon: customer moved a booking to a new time
+  const soundType = isCreated || isConfirmed || isRescheduled ? 'ringtone' : 'alert';
 
   // 1. Play sound
   playNotificationSound(soundType);
@@ -100,11 +101,14 @@ export const handleRealtimeBookingAlert = ({ type, booking, role = 'salon' }) =>
     try {
       let title = '';
       let body = '';
-      const tag = `${isCreated ? 'booking' : isConfirmed ? 'confirm' : 'cancel'}-${bookingId}`;
+      const tag = `${isCreated ? 'booking' : isConfirmed ? 'confirm' : isRescheduled ? 'reschedule' : 'cancel'}-${bookingId}`;
 
       if (type === 'SYSTEM_BROADCAST') {
         title = booking.customerName || 'DrimStyle Announcement 📢';
         body = booking.salonName || 'You have a new update from DrimStyle.';
+      } else if (isRescheduled) {
+        title = 'Booking Rescheduled 🔁';
+        body = `${booking.customerName || 'Customer'} moved #${bookingId} to ${booking.time || ''} on ${booking.dateKey || ''}. Please confirm the new time.`;
       } else if (isConfirmed) {
         title = 'Booking Confirmed ✅';
         body = `${booking.salonName || 'The salon'} confirmed your booking for ${booking.time || ''} (#${bookingId})`;

@@ -825,12 +825,12 @@ const bookings = {
       return clone({ ...current, ...patch });
     }),
 
-  reschedule: async (bookingId, { dateKey: newDateKey, time }) => {
+  reschedule: async (bookingId, { dateKey: newDateKey, time, altTimes = [] }) => {
     try {
       const res = await fetch(`${API_BASE}/bookings/${bookingId}/reschedule`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dateKey: newDateKey, time })
+        body: JSON.stringify({ dateKey: newDateKey, time, altTimes })
       });
       const json = await res.json();
       if (res.status >= 400 && res.status < 500) throw new ApiError(json.message || 'Could not reschedule booking', json.code || 'REJECTED');

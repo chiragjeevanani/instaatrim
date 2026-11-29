@@ -6,7 +6,32 @@ import { RateReviewModal } from '../components/RateReviewModal';
 import { RescheduleModal } from '../components/RescheduleModal';
 import { BOOKING_STATUS, STATUS_META, toneClasses, isUpcoming } from '../../../shared/lib/bookingStatus';
 import { formatDateKeyFriendly } from '../../../shared/lib/time';
-import { Calendar, Clock, MapPin, Star, RotateCcw, Check, Sparkles } from 'lucide-react';
+import { Calendar, Clock, MapPin, Star, RotateCcw, Check, Sparkles, Navigation, Phone } from 'lucide-react';
+import { useAppData } from '../../../shared/store/AppDataProvider';
+import { salonPhone, salonDirectionsUrl } from '../../../shared/store/selectors';
+
+// Salon's own address + Directions + Call (salon details from DB)
+const SalonContact = ({ salon }) => {
+  const phone = salonPhone(salon);
+  const maps = salonDirectionsUrl(salon);
+  if (!phone && !maps) return null;
+  return (
+    <div className="flex gap-2">
+      {maps && (
+        <a href={maps} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-0 py-1.5 rounded-lg border border-stone-300 text-stone-800 text-[11px] font-bold flex items-center justify-center gap-1 hover:bg-stone-50 active:scale-95 transition-all">
+          <Navigation className="w-3.5 h-3.5 text-brand-maroon shrink-0" />
+          <span>Directions</span>
+        </a>
+      )}
+      {phone && (
+        <a href={`tel:${phone.replace(/\s/g, '')}`} className="flex-1 min-w-0 py-1.5 rounded-lg border border-stone-300 text-stone-800 text-[11px] font-bold flex items-center justify-center gap-1 hover:bg-stone-50 active:scale-95 transition-all">
+          <Phone className="w-3.5 h-3.5 text-brand-maroon shrink-0" />
+          <span className="truncate">Call {phone}</span>
+        </a>
+      )}
+    </div>
+  );
+};
 import { motion } from 'framer-motion';
 
 const PROGRESSION = [
@@ -153,6 +178,8 @@ const BookingBill = ({ b }) => {
 export const BookingsPage = () => {
   const navigate = useNavigate();
   const { bookings, cancelBooking } = useCustomer();
+  const { state } = useAppData();
+  const salonOf = (b) => (state.salons || []).find((s) => String(s.id || s._id) === String(b.salonId)) || null;
   const [activeTab, setActiveTab] = useState('upcoming');
   const [selectedBookingForReview, setSelectedBookingForReview] = useState(null);
   const [bookingToReschedule, setBookingToReschedule] = useState(null);
@@ -219,13 +246,16 @@ export const BookingsPage = () => {
                     </span>
                   </div>
 
-                  {/* Salon info */}
-                  <div>
-                    <h3 className="font-bold text-stone-900 text-xs">{b.salonName}</h3>
-                    <p className="text-[10.5px] text-stone-500 flex items-center gap-1 mt-0.5">
-                      <MapPin className="w-3 h-3 text-brand-maroon shrink-0" />
-                      {b.address}
-                    </p>
+                  {/* Salon info — salon's own address, directions & contact (from DB) */}
+                  <div className="space-y-2">
+                    <div>
+                      <h3 className="font-bold text-stone-900 text-xs">{b.salonName}</h3>
+                      <p className="text-[10.5px] text-stone-500 flex items-start gap-1 mt-0.5">
+                        <MapPin className="w-3 h-3 text-brand-maroon shrink-0 mt-px" />
+                        <span>{salonOf(b)?.address || b.address}</span>
+                      </p>
+                    </div>
+                    <SalonContact salon={salonOf(b)} />
                   </div>
 
                   {/* Date / Time */}

@@ -170,7 +170,7 @@ export const LiveOffersStrip = () => {
                   </p>
 
                   {/* How the offer is given (same split as cart / checkout) */}
-                  <p className="text-[9.5px] font-bold text-amber-300 mt-0.5">Half off now + half in wallet after the service</p>
+                  <p className="text-[9.5px] font-bold text-amber-300 mt-0.5">Full discount off the price — no waiting</p>
 
                   {/* Description snippet */}
                   {deal.description && (
@@ -225,7 +225,7 @@ export const LiveOffersStrip = () => {
                     Select Salon for {selectedDealForModal.title}
                   </h3>
                   <p className="text-xs text-stone-500">
-                    {offerPercentOn(selectedDealForModal)}% OFF today on <span className="font-semibold text-stone-700">{offerScopeText(selectedDealForModal)}</span> — applied automatically at the salon: half off the price now, half in your wallet after the service
+                    {offerPercentOn(selectedDealForModal)}% OFF today on <span className="font-semibold text-stone-700">{offerScopeText(selectedDealForModal)}</span> — applied automatically: the full discount comes off the price at booking
                   </p>
                 </div>
                 <button

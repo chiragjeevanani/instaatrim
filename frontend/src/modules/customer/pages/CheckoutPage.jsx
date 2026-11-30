@@ -397,7 +397,7 @@ export const CheckoutPage = () => {
                   </p>
                   <p className="text-[10px] text-stone-500">{formatDuration(item.duration)}</p>
                   {/* Offer: half off now (in the bill), half to wallet after service */}
-                  {Number(item.offerSavings) > 0 && (
+                  {Number(item.offerSavings) > 0 && Number(item.offerCashback) > 0 && (
                     <p className="text-[9.5px] text-amber-700 font-semibold">
                       ₹{item.offerSavings} off now + ₹{Number(item.offerCashback) || 0} in wallet after service
                     </p>
@@ -483,7 +483,7 @@ export const CheckoutPage = () => {
           {/* half of the offer is cut now; the other half goes to wallet after the service */}
           {cartSummary.offerInstantDiscount > 0 && (
             <div className="flex justify-between text-emerald-600 font-bold text-[11px]">
-              <span>Instant Discount (50% of offer)</span>
+              <span>Instant Discount{cartSummary.offerWalletCashback > 0 ? ' (50% of offer)' : ''}</span>
               <span>-₹{cartSummary.offerInstantDiscount}</span>
             </div>
           )}
@@ -552,12 +552,14 @@ export const CheckoutPage = () => {
 
           {/* Cashback & Wallet Summary Box (Exact flow) */}
           <div className="bg-amber-50/80 border border-amber-200/80 rounded-xl p-2.5 mt-2 space-y-1">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-amber-900 font-bold flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-amber-600" /> Wallet Cashback (after service):
-              </span>
-              <span className="font-black text-amber-700">+₹{walletCashbackIssued}</span>
-            </div>
+            {walletCashbackIssued > 0 && (
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-amber-900 font-bold flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-amber-600" /> Wallet Cashback (after service):
+                </span>
+                <span className="font-black text-amber-700">+₹{walletCashbackIssued}</span>
+              </div>
+            )}
             {/* where it comes from (only when an offer is applied) */}
             {cartSummary.offerWalletCashback > 0 && (
               <div className="text-[10px] text-amber-800/90 space-y-0.5">

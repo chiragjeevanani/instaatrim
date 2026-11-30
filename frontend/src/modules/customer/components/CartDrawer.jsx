@@ -160,9 +160,11 @@ export const CartDrawer = () => {
                               <span className="text-[10px] text-stone-400 line-through">₹{item.basePrice ?? item.originalPrice}</span>
                               {item.discount && <span className="text-[9px] font-bold text-emerald-700">{item.discount}</span>}
                             </div>
-                            <p className="text-[9.5px] text-amber-700 font-semibold mt-0.5">
-                              ₹{item.offerSavings} off now + ₹{Number(item.offerCashback) || 0} in wallet after service
-                            </p>
+                            {Number(item.offerCashback) > 0 && (
+                              <p className="text-[9.5px] text-amber-700 font-semibold mt-0.5">
+                                ₹{item.offerSavings} off now + ₹{Number(item.offerCashback) || 0} in wallet after service
+                              </p>
+                            )}
                           </>
                         ) : (
                           <div className="flex items-baseline gap-1.5 mt-1">
@@ -260,7 +262,7 @@ export const CartDrawer = () => {
                   {/* half of the offer is cut now; the other half goes to wallet after the service */}
                   {cartSummary.offerInstantDiscount > 0 && (
                     <div className="flex justify-between text-[11px] text-emerald-600 font-medium">
-                      <span>Instant Discount (50% of offer)</span>
+                      <span>Instant Discount{cartSummary.offerWalletCashback > 0 ? ' (50% of offer)' : ''}</span>
                       <span>-₹{cartSummary.offerInstantDiscount}</span>
                     </div>
                   )}
@@ -323,7 +325,8 @@ export const CartDrawer = () => {
                     <span>₹{finalPayableTotal}</span>
                   </div>
 
-                  {/* Excel Cashback Notification */}
+                  {/* Excel Cashback Notification (only when there is cashback) */}
+                  {walletCashbackIssued > 0 && (
                   <div className="bg-amber-50/80 border border-amber-200/80 rounded-lg p-2 mt-1 text-[10px] text-amber-900 font-bold">
                     <div className="flex items-center justify-between">
                       <span>✨ Wallet Cashback (after service):</span>
@@ -339,6 +342,7 @@ export const CartDrawer = () => {
                       </div>
                     )}
                   </div>
+                  )}
                 </div>
               </>
             )}

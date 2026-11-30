@@ -86,7 +86,7 @@ const ServiceLines = ({ b }) => {
                 {s?.discountLabel && <span className="text-[9px] font-bold text-emerald-700">{s.discountLabel}</span>}
               </span>
             </div>
-            {s && Number(s.offerSavings) > 0 && (
+            {s && Number(s.offerSavings) > 0 && Number(s.offerCashback) > 0 && (
               <p className="text-[9.5px] text-amber-700 font-semibold">
                 ₹{s.offerSavings} off now + ₹{Number(s.offerCashback) || 0} in wallet after service
               </p>
@@ -116,7 +116,7 @@ const BookingBill = ({ b }) => {
   const rows = [];
   if (bb) {
     rows.push({ label: 'Item Total', value: `₹${n(bb.itemTotal)}` });
-    if (n(bb.offerInstantDiscount) > 0) rows.push({ label: 'Instant Discount (50% of offer)', value: `-₹${n(bb.offerInstantDiscount)}`, green: true });
+    if (n(bb.offerInstantDiscount) > 0) rows.push({ label: n(bb.offerWalletCashback) > 0 ? 'Instant Discount (50% of offer)' : 'Instant Discount', value: `-₹${n(bb.offerInstantDiscount)}`, green: true });
     if (instant > 0) rows.push({ label: `Instant Discount${n(bb.instantDiscountPercent) > 0 ? ` (${n(bb.instantDiscountPercent)}%)` : ''}`, value: `-₹${instant}`, green: true });
     if (wallet > 0) rows.push({ label: `Wallet Redeemed${n(bb.walletRedeemPercent) > 0 ? ` (${n(bb.walletRedeemPercent)}% of balance)` : ''}`, value: `-₹${wallet}`, green: true });
     if (coupon > 0) rows.push({ label: `Coupon Savings${b.couponApplied ? ` (${b.couponApplied})` : ''}`, value: `-₹${coupon}`, green: true });

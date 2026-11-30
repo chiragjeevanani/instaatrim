@@ -54,9 +54,9 @@ const loadLiveOffersForSalon = async (salonId) => {
     return all.filter((o) => isOfferLiveNow(o, now) && offerAppliesToSalon(o, salonId));
 };
 
-// Offer discount is split: half off the price now, half to the customer's wallet after the service
-// is completed (cancel / no-show → no wallet part). Same rule as frontend shared/lib/offers.js.
-const OFFER_INSTANT_SHARE = 0.5;
+// Share of the offer discount taken off the price now; the rest would go to the customer's wallet after
+// the service. 1 = full offer discount upfront, no wallet part. Same rule as frontend shared/lib/offers.js.
+const OFFER_INSTANT_SHARE = 1;
 const splitOfferDiscount = (total) => {
     const instant = Math.round((Number(total) || 0) * OFFER_INSTANT_SHARE);
     return { instant, wallet: (Number(total) || 0) - instant };

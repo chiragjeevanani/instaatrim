@@ -81,7 +81,7 @@ const ServiceLines = ({ b }) => {
             <div className="flex justify-between gap-2">
               <span className="min-w-0">{item.name || item.title}{(item.quantity || 1) > 1 ? ` × ${item.quantity}` : ''}</span>
               <span className="shrink-0 flex items-baseline gap-1">
-                <span className="font-bold">₹{s ? s.price : item.price}</span>
+                <span className="font-bold">₹{s ? Number(s.price) + (Number(s.offerSavings) > 0 ? Number(s.offerCashback) || 0 : 0) : item.price}</span>
                 {s && Number(s.cutPrice) > Number(s.price) && <span className="text-[10px] text-stone-400 line-through">₹{s.cutPrice}</span>}
                 {s?.discountLabel && <span className="text-[9px] font-bold text-emerald-700">{s.discountLabel}</span>}
               </span>

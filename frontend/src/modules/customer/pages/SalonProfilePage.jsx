@@ -372,7 +372,7 @@ export const SalonProfilePage = () => {
                     <span className="text-stone-300">•</span>
                     {deal ? (
                       <div className="flex items-baseline gap-1 flex-wrap">
-                        <span className="font-extrabold text-xs text-emerald-700">₹{deal.basePrice - deal.totalDiscount}</span>
+                        <span className="font-extrabold text-xs text-emerald-700">₹{deal.finalPrice}</span>
                         <span className="text-[10px] text-stone-400 line-through">₹{deal.basePrice}</span>
                         <span className="text-[9px] font-extrabold text-white bg-emerald-600 px-1.5 py-0.5 rounded">{deal.label}</span>
                       </div>

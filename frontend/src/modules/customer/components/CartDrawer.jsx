@@ -156,7 +156,7 @@ export const CartDrawer = () => {
                           // Offer: full discount shown on the item; half off now (bill), half to wallet after service
                           <>
                             <div className="flex items-baseline gap-1.5 mt-1">
-                              <span className="text-xs font-black text-stone-900">₹{Number(item.price) - (Number(item.offerCashback) || 0)}</span>
+                              <span className="text-xs font-black text-stone-900">₹{item.price}</span>
                               <span className="text-[10px] text-stone-400 line-through">₹{item.basePrice ?? item.originalPrice}</span>
                               {item.discount && <span className="text-[9px] font-bold text-emerald-700">{item.discount}</span>}
                             </div>

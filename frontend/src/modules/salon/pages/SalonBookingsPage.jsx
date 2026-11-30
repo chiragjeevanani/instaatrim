@@ -178,7 +178,7 @@ export const SalonBookingsPage = () => {
                     {b.services.map((s, idx) => (
                       <div key={idx} className="flex justify-between items-center text-[11px]">
                         <span className="font-medium text-stone-700 truncate pr-2">{s.name}</span>
-                        <span className="text-stone-400 shrink-0 text-[10px]">{s.duration}</span>
+                        <span className="text-stone-400 shrink-0 text-[10px]">{/^\d+$/.test(String(s.duration ?? '').trim()) ? `${s.duration} min` : s.duration}</span>
                       </div>
                     ))}
                     <div className="border-t border-stone-200/70 pt-1.5 flex justify-between items-center text-[11.5px] text-stone-900">

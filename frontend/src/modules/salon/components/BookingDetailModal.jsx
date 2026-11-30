@@ -180,7 +180,7 @@ export const BookingDetailModal = ({ booking, isOpen, onClose }) => {
                     <div key={i} className="py-2 flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-[11.5px] font-bold text-stone-900">{item.name}{(Number(item.quantity) || 1) > 1 ? ` × ${item.quantity}` : ''}</p>
-                        <span className="text-[10px] text-stone-400 font-normal">{item.duration}</span>
+                        <span className="text-[10px] text-stone-400 font-normal">{/^\d+$/.test(String(item.duration ?? '').trim()) ? `${item.duration} min` : item.duration}</span>
                       </div>
                       {s ? (
                         <span className="shrink-0 flex items-baseline gap-1">

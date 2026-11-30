@@ -156,7 +156,7 @@ export const FeaturedServicesShowcase = ({ genderFilter = 'all' }) => {
                   <div className="flex flex-col">
                     <div className="flex items-baseline gap-1">
                       {service.salonCount > 1 && <span className="text-[9px] text-stone-500">from</span>}
-                      <span className="font-black text-[13px] text-stone-900">₹{service.offerDeal.basePrice - service.offerDeal.totalDiscount}</span>
+                      <span className="font-black text-[13px] text-stone-900">₹{service.offerDeal.finalPrice}</span>
                       <span className="text-[9px] text-stone-400 line-through">₹{service.offerDeal.basePrice}</span>
                     </div>
                     {service.offerDeal.offerCashback > 0 && (

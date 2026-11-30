@@ -185,7 +185,7 @@ export const TrendingServices = ({ genderFilter = 'all' }) => {
                     <>
                       <div className="flex items-baseline gap-1 mt-1">
                         {service.salonCount > 1 && <span className="text-[9.5px] text-stone-500">from</span>}
-                        <span className="font-bold text-[13px] lg:text-sm text-stone-900">₹{service.offerDeal.basePrice - service.offerDeal.totalDiscount}</span>
+                        <span className="font-bold text-[13px] lg:text-sm text-stone-900">₹{service.offerDeal.finalPrice}</span>
                         <span className="text-[9.5px] text-stone-400 line-through">₹{service.offerDeal.basePrice}</span>
                         <span className="text-[10px] font-semibold text-emerald-700 ml-auto">{service.offerDeal.label}</span>
                       </div>

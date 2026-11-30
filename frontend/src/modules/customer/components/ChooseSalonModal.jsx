@@ -66,7 +66,7 @@ export const ChooseSalonModal = ({ group, onClose }) => {
                     {deal ? (
                       <div className="mt-1">
                         <div className="flex items-baseline gap-1">
-                          <span className="font-black text-[13px] text-stone-900">₹{deal.basePrice - deal.totalDiscount}</span>
+                          <span className="font-black text-[13px] text-stone-900">₹{deal.finalPrice}</span>
                           <span className="text-[10px] text-stone-400 line-through">₹{deal.basePrice}</span>
                           <span className="text-[9.5px] font-bold text-emerald-700">{deal.label}</span>
                         </div>

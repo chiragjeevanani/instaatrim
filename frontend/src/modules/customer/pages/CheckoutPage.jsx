@@ -406,7 +406,7 @@ export const CheckoutPage = () => {
                 {Number(item.offerSavings) > 0 ? (
                   // full offer discount shown on the item (same as cart)
                   <span className="text-right">
-                    <span className="font-black text-stone-900 text-xs">₹{Number(item.price) - (Number(item.offerCashback) || 0)}</span>{' '}
+                    <span className="font-black text-stone-900 text-xs">₹{item.price}</span>{' '}
                     <span className="text-[10px] text-stone-400 line-through">₹{item.basePrice ?? item.originalPrice}</span>
                   </span>
                 ) : (

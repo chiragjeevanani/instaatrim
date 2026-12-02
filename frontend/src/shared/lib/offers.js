@@ -61,9 +61,9 @@ export const discountAmountFor = (offer, basePrice, now = new Date()) => {
   return Math.max(0, Math.min(amt, price));
 };
 
-// Share of the offer discount taken off the price now; the rest would go to the customer's wallet after
-// the service. 1 = full offer discount upfront, no wallet part. Same rule as backend utils/offerPricing.js.
-export const OFFER_INSTANT_SHARE = 1;
+// Offer discount is split: half off the price now, half to the customer's wallet after the service
+// is completed (cancel / no-show → no wallet part). Same rule as backend utils/offerPricing.js.
+export const OFFER_INSTANT_SHARE = 0.5;
 export const splitOfferDiscount = (total) => {
   const instant = Math.round((Number(total) || 0) * OFFER_INSTANT_SHARE);
   return { instant, wallet: (Number(total) || 0) - instant };

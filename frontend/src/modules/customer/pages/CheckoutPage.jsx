@@ -479,6 +479,10 @@ export const CheckoutPage = () => {
             <span>Salon Bill Value</span>
             <span>₹{billValue + (cartSummary.offerInstantDiscount || 0)}</span>
           </div>
+          {/* other half of the offer → customer's wallet after the service */}
+          {cartSummary.offerWalletCashback > 0 && (
+            <p className="text-[10.5px] text-amber-700 font-semibold -mt-1">(50% Discount transferred to wallet — ₹{cartSummary.offerWalletCashback} after service)</p>
+          )}
 
           {/* half of the offer is cut now; the other half goes to wallet after the service */}
           {cartSummary.offerInstantDiscount > 0 && (

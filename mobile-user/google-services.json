@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "3977537129",
+    "project_id": "drimstyle-48987",
+    "storage_bucket": "drimstyle-48987.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:3977537129:android:18f7b999f5e2659054a4f8",
+        "android_client_info": {
+          "package_name": "com.drimstyle.customer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXtdy8mY4ZoRBPW-hqkY13cgObBXuKCdg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:3977537129:android:28d1b7e0d29a8d9354a4f8",
+        "android_client_info": {
+          "package_name": "com.drimstyle.salon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXtdy8mY4ZoRBPW-hqkY13cgObBXuKCdg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

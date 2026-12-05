@@ -657,7 +657,8 @@ export const SalonProvider = ({ children }) => {
     // DrimStyle's Razorpay account). Pay-at-Salon (COD) money is already with the salon.
     const salonShare = (b) => {
       const billValue = b.totalAmount || b.finalPaid || 0;
-      return billValue - billValue * 0.50;
+      // + stylist fee (customer picked a specific stylist) — goes 100% to the salon
+      return billValue - billValue * 0.50 + (Number(b.stylistFee) || 0);
     };
     const onlineCompleted = allTimeCompleted.filter(isPaidOnline);
     const totalSalonRevenue = onlineCompleted.reduce((sum, b) => sum + salonShare(b), 0);

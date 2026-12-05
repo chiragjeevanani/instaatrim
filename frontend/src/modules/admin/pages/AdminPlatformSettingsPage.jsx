@@ -250,7 +250,7 @@ export const AdminPlatformSettingsPage = () => {
                       isLight ? 'bg-stone-50 border-stone-300 text-stone-900' : 'bg-[#1a1a26] border-[#2d2d40] text-white'
                     }`}
                   />
-                  <span className="text-[10px] text-stone-500 mt-0.5 block">Added when the customer picks a specific stylist ("Any Stylist" = no fee; Set 0 for Free)</span>
+                  <span className="text-[10px] text-stone-500 mt-0.5 block">Added when the customer picks a specific stylist ("Any Stylist" = no fee; Set 0 for Free). Goes 100% to the salon.</span>
                 </div>
               </div>
 

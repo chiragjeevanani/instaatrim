@@ -22,6 +22,8 @@ export const StylistPicker = ({ salonId: rawSalonId, cartItem = null, className 
     if (svc) salonId = idOf(svc.salonId);
   }
   const selectedId = bookingSlot?.staffId ? String(bookingSlot.staffId) : null;
+  // admin Platform Settings → Staff / Stylist Fee (same value the cart adds when a stylist is picked)
+  const stylistFee = Math.max(0, Number(state.platformSettings?.stylistFee) || 0);
 
   const pick = (p) =>
     setBookingSlot((prev) => ({
@@ -71,6 +73,7 @@ export const StylistPicker = ({ salonId: rawSalonId, cartItem = null, className 
             {p.name}
             {p.role ? ` — ${p.role}` : ''}
             {Number(p.rating) > 0 ? ` • ★ ${Number(p.rating).toFixed(1)}` : ''}
+            {stylistFee > 0 ? ` • +₹${stylistFee}` : ''}
           </option>
         ))}
       </select>

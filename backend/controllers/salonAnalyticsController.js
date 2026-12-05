@@ -42,9 +42,9 @@ exports.getSalonAnalytics = async (req, res) => {
             // Wallet Redeemed is whatever discount remains after instant discount
             const walletRedeemed = Math.max(0, (billValue - finalPaid) - instantDiscount);
 
-            // 4. Revenue Sharing
+            // 4. Revenue Sharing (stylist fee goes 100% to the salon)
             const customerPays = finalPaid;
-            const salonRevenue = billValue - salonPromoBudget;
+            const salonRevenue = billValue - salonPromoBudget + (Number(b.stylistFee) || 0);
 
             // 5. InstaaTrim Revenue Accounting (Direct = Cash in hand after paying salon & issuing cashback, plus recovered redeemed wallet)
             const directRevenue = customerPays - salonRevenue - walletCashbackIssued + walletRedeemed;
@@ -67,7 +67,7 @@ exports.getSalonAnalytics = async (req, res) => {
             ['Paid', 'Successful'].includes(b.paymentStatus);
         const onlineSalonRevenue = completedBookings
             .filter(isPaidOnline)
-            .reduce((sum, b) => sum + ((b.totalAmount || 0) * 0.50), 0); // same salon share rule as above
+            .reduce((sum, b) => sum + ((b.totalAmount || 0) * 0.50) + (Number(b.stylistFee) || 0), 0); // same salon share rule as above (+ stylist fee)
         const availablePayout = Math.max(0, Math.round(onlineSalonRevenue - totalPayouts));
 
         // MTD Revenue (Salon's Revenue = Bill Value - 50% Promo Budget as per Excel)
@@ -75,7 +75,7 @@ exports.getSalonAnalytics = async (req, res) => {
         const mtdRevenue = mtdBookings.reduce((sum, b) => {
             const billValue = b.totalAmount || 0;
             const salonPromoBudget = billValue * 0.50;
-            return sum + (billValue - salonPromoBudget);
+            return sum + (billValue - salonPromoBudget) + (Number(b.stylistFee) || 0);
         }, 0);
 
         const timeOfDayBookings = { morning: 0, afternoon: 0, evening: 0 };
